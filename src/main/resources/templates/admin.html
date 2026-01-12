@@ -108,8 +108,52 @@
 <div class="container my-4">
 
     <header>
-        <h1 class="h3">Painel Admin - Profiles</h1>
+        <h1 class="h3">Painel Admin - Dashboard</h1>
     </header>
+
+    <!-- Statistics Cards -->
+    <section class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-cash-coin"></i> Receita Total</h5>
+                    <p class="card-text fs-3">R$ <span th:text="${#numbers.formatDecimal(statistics.totalRevenue / 100.0, 1, 2)}">0,00</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-check-circle"></i> Depósitos Concluídos</h5>
+                    <p class="card-text fs-3" th:text="${statistics.totalPaidTransactions}">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-clock-history"></i> Depósitos Pendentes</h5>
+                    <p class="card-text fs-3" th:text="${statistics.totalPendingTransactions}">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-wallet2"></i> Total de Créditos (Sistema)</h5>
+                    <p class="card-text fs-3" th:text="${statistics.totalCreditsInSystem}">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card text-white bg-secondary">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-cloud-arrow-down"></i> Total de Clonagens</h5>
+                    <p class="card-text fs-3" th:text="${statistics.totalClones}">0</p>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- Alertas -->
     <div id="alertPlaceholder"></div>
@@ -168,6 +212,83 @@
             </tr>
             </thead>
             <tbody id="profilesTableBody"></tbody>
+        </table>
+    </section>
+
+    <!-- Tabela de Histórico de Transações -->
+    <section class="table-responsive shadow-sm bg-white rounded mb-4">
+        <h2 class="h5 p-3 mb-0 border-bottom"><i class="bi bi-credit-card"></i> Histórico de Depósitos</h2>
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+            <tr>
+                <th>Usuário</th>
+                <th>Valor</th>
+                <th>Créditos</th>
+                <th>Status</th>
+                <th>Data Criação</th>
+                <th>Data Pagamento</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="transaction : ${transactions}">
+                <td th:text="${transaction.profile.name}"></td>
+                <td>R$ <span th:text="${#numbers.formatDecimal(transaction.amount / 100.0, 1, 2)}">0,00</span></td>
+                <td th:text="${transaction.credits}"></td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${transaction.status.name() == 'PAID' ? 'bg-success' : (transaction.status.name() == 'PENDING' ? 'bg-warning' : 'bg-danger')}"
+                          th:text="${transaction.status.name()}">
+                    </span>
+                </td>
+                <td th:text="${#temporals.format(transaction.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${transaction.paidAt != null ? #temporals.format(transaction.paidAt, 'dd/MM/yyyy HH:mm') : '-'}"></td>
+            </tr>
+            <tr th:if="${transactions == null or #lists.isEmpty(transactions)}">
+                <td colspan="6" class="text-center text-muted">Nenhuma transação registrada.</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Tabela de Histórico de Clonagens -->
+    <section class="table-responsive shadow-sm bg-white rounded mb-4">
+        <h2 class="h5 p-3 mb-0 border-bottom"><i class="bi bi-cloud-arrow-down"></i> Histórico de Clonagens</h2>
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+            <tr>
+                <th>Site</th>
+                <th>Usuário</th>
+                <th>Modo</th>
+                <th>Créditos</th>
+                <th>Data/Hora</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="clone : ${cloneHistory}">
+                <td>
+                    <small th:text="${clone.siteUrl}" style="word-break: break-all;"></small>
+                </td>
+                <td th:text="${clone.profile.name}"></td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${clone.mode == 'headless' ? 'bg-primary' : 'bg-secondary'}"
+                          th:text="${clone.mode}">
+                    </span>
+                </td>
+                <td th:text="${clone.creditsUsed}"></td>
+                <td th:text="${#temporals.format(clone.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${clone.status == 'SUCCESS' ? 'bg-success' : (clone.status == 'IN_PROGRESS' ? 'bg-info' : 'bg-danger')}"
+                          th:text="${clone.status}">
+                    </span>
+                </td>
+            </tr>
+            <tr th:if="${cloneHistory == null or #lists.isEmpty(cloneHistory)}">
+                <td colspan="6" class="text-center text-muted">Nenhuma clonagem registrada.</td>
+            </tr>
+            </tbody>
         </table>
     </section>
 

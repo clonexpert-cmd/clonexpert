@@ -1,8 +1,11 @@
 package org.devdaniel.clone.controller;
 
+import lombok.extern.slf4j.Slf4j;
 import org.devdaniel.clone.entity.Profile;
+import org.devdaniel.clone.entity.ProfileRole;
 import org.devdaniel.clone.repository.ProfileRepository;
 import org.devdaniel.clone.security.CustomUserDetails;
+import org.devdaniel.clone.service.AdminService;
 import org.devdaniel.clone.service.FeedService;
 import org.devdaniel.clone.service.HeadlessBrowserService;
 import org.devdaniel.clone.service.ProfileService;
@@ -23,6 +26,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 
 @Controller
+@Slf4j
 public class ClonerPageController {
 
     private final SiteClonerService clonerService;
@@ -30,13 +34,15 @@ public class ClonerPageController {
     private final ProfileRepository profileRepository;
     private final ProfileService profileService;
     private final FeedService feedService;
+    private final AdminService adminService;
 
-    public ClonerPageController(SiteClonerService clonerService, HeadlessBrowserService headlessBrowserService, ProfileRepository profileRepository, ProfileService profileService, FeedService feedService) {
+    public ClonerPageController(SiteClonerService clonerService, HeadlessBrowserService headlessBrowserService, ProfileRepository profileRepository, ProfileService profileService, FeedService feedService, AdminService adminService) {
         this.clonerService = clonerService;
         this.headlessBrowserService = headlessBrowserService;
         this.profileRepository = profileRepository;
         this.profileService = profileService;
         this.feedService = feedService;
+        this.adminService = adminService;
     }
 
     @GetMapping({"/clonar"})
@@ -101,6 +107,9 @@ public class ClonerPageController {
     @GetMapping("/admin")
     public String adminPage(Model model) {
         model.addAttribute("feedbacks", feedService.getAllFeeds());
+        model.addAttribute("statistics", adminService.getStatistics());
+        model.addAttribute("transactions", adminService.getAllTransactions());
+        model.addAttribute("cloneHistory", adminService.getAllCloneHistory());
         return "admin";
     }
 
@@ -127,6 +136,59 @@ public class ClonerPageController {
     @GetMapping("/tutorial")
     public String tutorialPage(Model model) {
         return "tutorial";
+    }
+
+    @GetMapping("/register")
+    public String registerPage(Model model) {
+        return "register";
+    }
+
+    @PostMapping("/register")
+    public String registerUser(@RequestParam String username,
+                              @RequestParam String password,
+                              @RequestParam String confirmPassword,
+                              Model model) {
+        try {
+            // Validar se as senhas coincidem
+            if (!password.equals(confirmPassword)) {
+                model.addAttribute("error", "As senhas não coincidem");
+                return "register";
+            }
+
+            // Validar tamanho mínimo
+            if (username.length() < 3) {
+                model.addAttribute("error", "Nome de usuário deve ter no mínimo 3 caracteres");
+                return "register";
+            }
+
+            if (password.length() < 6) {
+                model.addAttribute("error", "Senha deve ter no mínimo 6 caracteres");
+                return "register";
+            }
+
+            // Verificar se usuário já existe
+            if (profileRepository.findByName(username).isPresent()) {
+                model.addAttribute("error", "Nome de usuário já está em uso");
+                return "register";
+            }
+
+            // Criar novo perfil
+            Profile newProfile = new Profile();
+            newProfile.setName(username);
+            newProfile.setPassword(password); // ProfileService vai criptografar
+            newProfile.setCredit(0);
+            newProfile.setRole(ProfileRole.USER);
+
+            profileService.create(newProfile);
+
+            model.addAttribute("success", "Conta criada com sucesso! Faça login para continuar.");
+            return "register";
+
+        } catch (Exception e) {
+            log.error("Error creating user account", e);
+            model.addAttribute("error", "Erro ao criar conta. Tente novamente.");
+            return "register";
+        }
     }
 
 }

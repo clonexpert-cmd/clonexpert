@@ -31,7 +31,7 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/h2-console/**", "/login", "/", "/css", "/js", "/icons", "/3.png", "/4.png", "/imgs", "/api/v1/auth", "/api/webhook/**").permitAll()
+                        .requestMatchers("/h2-console/**", "/login", "/register", "/", "/css", "/js", "/icons", "/3.png", "/4.png", "/imgs", "/api/v1/auth", "/api/webhook/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .headers(headers -> headers
