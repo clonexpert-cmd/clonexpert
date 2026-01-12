@@ -1,14 +1,13 @@
+# =========================
 # Environment variables
+# =========================
 .env
 
-# Compiled class files
+# =========================
+# Compiled / Build files
+# =========================
 *.class
 target/
-
-# Log files
-*.log
-
-# Package Files
 *.jar
 *.war
 *.nar
@@ -17,12 +16,23 @@ target/
 *.tar.gz
 *.rar
 
+# =========================
+# Logs
+# =========================
+*.log
+hs_err_pid*
+replay_pid*
+
+# =========================
 # Maven
+# =========================
 .mvn/
 mvnw
 mvnw.cmd
 
-# IDE
+# =========================
+# IDEs
+# =========================
 .idea/
 *.iml
 *.iws
@@ -30,16 +40,24 @@ mvnw.cmd
 .settings/
 .classpath
 .project
+*.ctxt
+.mtj.tmp/
 
+# =========================
 # OS
+# =========================
 .DS_Store
 Thumbs.db
 
+# =========================
 # Application data
+# =========================
 data/
 cloned_sites/
 
-# H2 Database
+# =========================
+# Databases
+# =========================
 *.db
 *.trace.db
 *.lock.db
