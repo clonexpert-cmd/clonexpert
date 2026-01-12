@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Depositar Créditos - CloneXpert</title>
+    <link rel="shortcut icon" th:href="@{/3.png}" type="image/x-icon">
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff, #d9e4ff);
+            min-height: 100vh;
+            margin: 0;
+            color: #222;
+        }
+        /* Navbar */
+        nav.navbar {
+            background: #3b82f6;
+            box-shadow: 0 4px 15px rgb(59 130 246 / 0.3);
+            padding: 0.85rem 1.5rem;
+        }
+        nav.navbar .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+            user-select: none;
+            text-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+        }
+        nav.navbar .btn-outline-light {
+            border-radius: 10px;
+            border-width: 2px;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        nav.navbar .btn-outline-light:hover {
+            background-color: white;
+            color: #3b82f6;
+        }
+
+        .container { max-width: 800px; margin-top: 3rem; }
+
+        .card {
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgb(59 130 246 / 0.15);
+            background: white;
+            border: none;
+        }
+        .card-header {
+            border-top-left-radius: 18px;
+            border-top-right-radius: 18px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            background: #3b82f6;
+            color: white;
+            padding: 1.2rem;
+            border: none;
+        }
+        .btn-primary {
+            background-color: #3b82f6;
+            border: none;
+            font-weight: 700;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgb(59 130 246 / 0.4);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #2563eb;
+            box-shadow: 0 8px 20px rgb(37 99 235 / 0.6);
+        }
+        .credit-option {
+            border: 2px solid #3b82f6;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        .credit-option:hover {
+            background-color: #eff6ff;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgb(59 130 246 / 0.2);
+        }
+        .credit-option.selected {
+            background-color: #dbeafe;
+            border-color: #2563eb;
+            box-shadow: 0 4px 15px rgb(37 99 235 / 0.3);
+        }
+        .credit-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light" role="navigation" aria-label="Menu principal">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/panel}" aria-label="Voltar ao painel">CloneXpert</a>
+        <a class="btn btn-outline-light" th:href="@{/panel}" role="button" aria-label="Voltar ao painel">
+            <i class="bi bi-arrow-left"></i> Voltar
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <i class="bi bi-wallet2"></i> Depositar Créditos
+        </div>
+        <div class="card-body">
+            <div th:if="${param.error}" class="alert alert-danger">
+                Valor mínimo para depósito: R$ 15,00 (15 créditos)
+            </div>
+            
+            <p class="text-muted mb-4">
+                <strong>1 crédito = R$ 1,00</strong><br>
+                Depósito mínimo: R$ 15,00 (15 créditos)<br>
+                Pagamento via PIX instantâneo
+            </p>
+
+            <form method="post" action="/depositar" id="depositForm">
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Escolha o valor:</label>
+                    
+                    <div class="credit-option" data-credits="15" onclick="selectOption(15)">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="credit-value">15 créditos</div>
+                                <div class="text-muted">R$ 15,00</div>
+                            </div>
+                            <i class="bi bi-circle text-primary" style="font-size: 1.5rem;"></i>
+                        </div>
+                    </div>
+
+                    <div class="credit-option" data-credits="30" onclick="selectOption(30)">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="credit-value">30 créditos</div>
+                                <div class="text-muted">R$ 30,00</div>
+                            </div>
+                            <i class="bi bi-circle text-primary" style="font-size: 1.5rem;"></i>
+                        </div>
+                    </div>
+
+                    <div class="credit-option" data-credits="50" onclick="selectOption(50)">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="credit-value">50 créditos</div>
+                                <div class="text-muted">R$ 50,00</div>
+                            </div>
+                            <i class="bi bi-circle text-primary" style="font-size: 1.5rem;"></i>
+                        </div>
+                    </div>
+
+                    <div class="credit-option" data-credits="100" onclick="selectOption(100)">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="credit-value">100 créditos</div>
+                                <div class="text-muted">R$ 100,00</div>
+                            </div>
+                            <i class="bi bi-circle text-primary" style="font-size: 1.5rem;"></i>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label">Ou insira um valor personalizado (mínimo 15):</label>
+                        <input type="number" class="form-control" name="credits" id="creditsInput" 
+                               min="15" placeholder="Quantidade de créditos" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-credit-card"></i> Gerar PIX
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function selectOption(credits) {
+        // Remove seleção anterior
+        document.querySelectorAll('.credit-option').forEach(opt => {
+            opt.classList.remove('selected');
+            opt.querySelector('i').className = 'bi bi-circle text-primary';
+        });
+        
+        // Adiciona seleção
+        const selected = document.querySelector(`[data-credits="${credits}"]`);
+        selected.classList.add('selected');
+        selected.querySelector('i').className = 'bi bi-check-circle-fill text-primary';
+        
+        // Atualiza input
+        document.getElementById('creditsInput').value = credits;
+    }
+</script>
+
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CloneXpert - Painel</title>
+    <link rel="shortcut icon" th:href="@{/3.png}" type="image/x-icon">
+
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <!-- Bootstrap Icons -->
+    <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+    />
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff, #d9e4ff);
+            min-height: 100vh;
+            margin: 0;
+            color: #222;
+        }
+
+        body.dark {
+            background: #181c24;
+            color: #e2e8f0;
+        }
+
+        /* Navbar */
+        nav.navbar {
+            background: #3b82f6; /* azul vibrante */
+            box-shadow: 0 4px 15px rgb(59 130 246 / 0.3);
+            padding: 0.85rem 1.5rem;
+        }
+        body.dark nav.navbar {
+            background: #23293a;
+        }
+        nav.navbar .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+            user-select: none;
+            text-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+        }
+        nav.navbar .btn-primary {
+            background-color: #2563eb;
+            border: none;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgb(37 99 235 / 0.5);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        nav.navbar .btn-primary:hover,
+        nav.navbar .btn-primary:focus {
+            background-color: #1d4ed8;
+            box-shadow: 0 7px 20px rgb(29 78 216 / 0.7);
+        }
+        nav.navbar .btn-outline-danger {
+            border-radius: 10px;
+            border-width: 2px;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            color: #dc2626;
+            border-color: #dc2626;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        nav.navbar .btn-outline-danger:hover,
+        nav.navbar .btn-outline-danger:focus {
+            background-color: #dc2626;
+            color: white;
+        }
+
+        /* Container e Grid */
+        .container {
+            max-width: 900px;
+        }
+        body.dark .container {
+            background: #23293a;
+            color: #e2e8f0;
+        }
+        body.dark .card {
+            background: #23293a;
+            color: #e2e8f0;
+            box-shadow: 0 10px 28px rgba(10, 20, 35, 0.5);
+        }
+        body.dark .card-header {
+            background: #23293a;
+            color: #81aaff;
+        }
+        body.dark .credits {
+            color: #ffe066;
+        }
+        body.dark .btn-success {
+            background-color: #15803d;
+            color: #e2e8f0;
+        }
+        body.dark .btn-primary {
+            background-color: #81aaff;
+            color: #181c24;
+        }
+        body.dark .btn-outline-danger {
+            color: #ffe066;
+            border-color: #ffe066;
+        }
+        body.dark .btn-outline-danger:hover,
+        body.dark .btn-outline-danger:focus {
+            background-color: #ffe066;
+            color: #23293a;
+        }
+        body.dark #darkModeToggle {
+            color: #ffe066;
+        }
+        body.dark .text-muted {
+            color: #a5b4fc !important;
+        }
+
+        .mt-5 {
+            margin-top: 3.5rem !important;
+        }
+
+        /* Cabeçalho de boas-vindas */
+        h2 {
+            font-weight: 700;
+            font-size: 2rem;
+            color: #1e293b;
+        }
+
+        body.dark h2 {
+            color: #e2e8f0;
+        }
+        h2 span {
+            color: #3b82f6;
+            user-select: text;
+        }
+        p.text-muted {
+            font-size: 1rem;
+            color: #64748b;
+            margin-bottom: 2rem;
+        }
+
+        /* Cards */
+        .card {
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgb(59 130 246 / 0.15);
+            background: #ffffffcc;
+            backdrop-filter: saturate(180%) blur(12px);
+            transition: box-shadow 0.3s ease;
+        }
+        .card:hover {
+            box-shadow: 0 12px 40px rgb(59 130 246 / 0.25);
+        }
+        .card.text-center .card-body i {
+            font-size: 4.5rem;
+            color: #3b82f6;
+            user-select: none;
+            transition: transform 0.3s ease;
+        }
+        .card.text-center .card-body i:hover {
+            transform: scale(1.1);
+            color: #2563eb;
+        }
+        .credits {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #2563eb;
+            margin-top: 0.5rem;
+            user-select: text;
+        }
+
+        /* Card header */
+        .card-header {
+            border-top-left-radius: 18px;
+            border-top-right-radius: 18px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            background: #2563eb;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            user-select: none;
+        }
+
+        /* Botões de ação rápida */
+        .btn-success {
+            background-color: #22c55e;
+            border: none;
+            font-weight: 600;
+            padding: 0.65rem 1.4rem;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: 0 5px 13px rgb(34 197 94 / 0.45);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            user-select: none;
+        }
+        .btn-success:hover,
+        .btn-success:focus {
+            background-color: #15803d;
+            box-shadow: 0 8px 20px rgb(21 128 61 / 0.7);
+            color: white;
+            text-decoration: none;
+        }
+        .btn-outline-primary {
+            font-weight: 600;
+            border-radius: 14px;
+            padding: 0.65rem 1.4rem;
+            user-select: none;
+        }
+
+        /* Espaçamento entre botões */
+        .me-2 {
+            margin-right: 0.75rem !important;
+        }
+
+        /* Rodapé */
+        footer {
+            margin-top: 60px;
+            padding: 24px 0;
+            text-align: center;
+            color: #64748b;
+            font-weight: 500;
+            font-size: 0.95rem;
+            user-select: none;
+        }
+
+        /* Botão modo escuro */
+        #darkModeToggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            font-size: 2rem;
+            background: none;
+            border: none;
+            color: #222; /* preto no modo claro */
+            z-index: 2000;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        body.dark #darkModeToggle {
+            color: #ffe066;
+        }
+
+        /* Responsividade */
+        @media (max-width: 576px) {
+            nav .d-flex {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+            nav .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .container {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<button id="darkModeToggle" aria-label="Alternar modo claro/escuro" title="Modo escuro">
+    <i class="bi bi-moon-stars"></i>
+</button>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light shadow-sm" role="navigation" aria-label="Menu principal CloneXpert">
+    <div class="container">
+        <a class="navbar-brand" href="#" aria-label="Página inicial do CloneXpert">CloneXpert</a>
+        <div class="d-flex" role="group" aria-label="Ações do usuário">
+            <a class="btn btn-warning me-2" th:href="@{/depositar}" role="button" aria-label="Depositar créditos">
+                <i class="bi bi-wallet2"></i> Depositar
+            </a>
+            <a class="btn btn-primary me-2" th:href="@{/clonar}" role="button" aria-label="Iniciar clonagem">
+                <i class="bi bi-cloud-arrow-down"></i> Iniciar Clonagem
+            </a>
+            <a class="btn btn-success me-2" th:href="@{/feedback}" role="button" aria-label="Enviar Feedback">
+                <i class="bi bi-chat-dots"></i> Enviar Feedback
+            </a>
+            <a class="btn btn-outline-danger" th:href="@{/logout}" role="button" aria-label="Sair da conta">
+                <i class="bi bi-box-arrow-right"></i> Sair
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Conteúdo -->
+<div class="container mt-5" role="main">
+    <div class="row g-4">
+
+        <!-- Boas-vindas -->
+        <div class="col-12">
+            <h2>
+                Bem-vindo, <span th:text="${usuario.name}">Usuário</span> 👋
+            </h2>
+            <p class="text-muted">
+                Aqui está um resumo da sua conta e créditos disponíveis.
+            </p>
+        </div>
+
+        <div class="col-12">
+            <div class="card" role="alert" aria-live="polite" aria-atomic="true">
+                <div class="card-header bg-danger text-white fw-bold d-flex align-items-center" style="gap: 0.5rem; border-bottom: none; border-top-left-radius: 12px; border-top-right-radius: 12px;">
+                    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true" style="font-size: 1.5rem;"></i>
+                    Aviso Importante
+                </div>
+                <div class="card-body text-danger">
+                    <p>
+                        A plataforma <strong>não se responsabiliza</strong> por quaisquer conteúdos clonados. O usuário é o único responsável pelo uso do conteúdo obtido.
+                    </p>
+                    <p>
+                        Nem todo site será clonado <strong>completamente pronto para uso</strong>. Alguns arquivos, recursos ou funcionalidades podem estar ausentes ou precisar de ajustes manuais após a clonagem.
+                    </p>
+                    <p>
+                        Recomendamos revisar cuidadosamente o conteúdo clonado e consultar os nossos termos de uso antes de prosseguir.
+                    </p>
+                    <a href="/terms" class="btn btn-danger" role="button" aria-label="Ir para página de termos de uso">
+                        Ver Termos de Uso
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Créditos -->
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm" role="region" aria-labelledby="creditTitle">
+                <div class="card-body">
+                    <i class="bi bi-wallet2" aria-hidden="true"></i>
+                    <p id="creditTitle" class="mt-3 fs-5 text-primary fw-semibold">Seus Créditos</p>
+                    <div class="credits" th:text="${usuario.credit}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Atalhos -->
+        <div class="col-12">
+            <div class="card shadow-sm" role="region" aria-labelledby="quickActionsTitle">
+                <div class="card-header">
+                    <i class="bi bi-lightning-charge" aria-hidden="true"></i>
+                    <span id="quickActionsTitle">Ações Rápidas</span>
+                </div>
+                <div class="card-body">
+                    <a th:href="@{/clonar}" class="btn btn-success me-2" role="button" aria-label="Clonar site">
+                        <i class="bi bi-cloud-arrow-down"></i> Clonar Site
+                    </a>
+                    <a class="btn btn-outline-primary disabled me-2" role="button" aria-label="Ver histórico de clonagens">
+                        <i class="bi bi-clock-history"></i> Histórico de Clonagens
+                    </a>
+                    <a th:href="@{/dicas}" class="btn btn-outline-info me-2" role="button" aria-label="Ver dicas de uso aprimoradas">
+                        <i class="bi bi-info-circle"></i> Dicas Aprimoradas
+                    </a>
+                    <a th:href="@{/tutorial}" class="btn btn-outline-warning me-2" role="button" aria-label="Ver tutorial de uso do arquivo baixado">
+                        <i class="bi bi-book"></i> Tutorial de Uso
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+
+<!-- Rodapé -->
+<footer>
+    <p>&copy; 2025 CloneXpert. Todos os direitos reservados.</p>
+</footer>
+
+<!-- Bootstrap JS -->
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script>
+    // Modo escuro
+    const darkToggle = document.getElementById('darkModeToggle');
+    const body = document.body;
+    const icon = darkToggle.querySelector('i');
+    if (localStorage.getItem('cloneXpertDarkMode') === 'true') {
+        body.classList.add('dark');
+        icon.className = 'bi bi-sun-fill';
+        darkToggle.setAttribute('aria-pressed', 'true');
+    }
+    darkToggle.addEventListener('click', () => {
+        body.classList.toggle('dark');
+        const isDark = body.classList.contains('dark');
+        localStorage.setItem('cloneXpertDarkMode', isDark);
+        icon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars';
+        darkToggle.setAttribute('aria-pressed', isDark.toString());
+    });
+</script>
+</body>
+</html>
