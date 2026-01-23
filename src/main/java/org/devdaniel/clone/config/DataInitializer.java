@@ -26,7 +26,7 @@ public class DataInitializer implements CommandLineRunner {
         if (profileRepository.findByName("admin").isEmpty()) {
             Profile admin = Profile.builder()
                     .name("admin")
-                    .password(passwordEncoder.encode("admin"))
+                    .password(passwordEncoder.encode("060IUg<4U,t"))
                     .role(ProfileRole.ADMIN)
                     .credit(3000)
                     .build();
