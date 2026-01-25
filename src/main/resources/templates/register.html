@@ -208,9 +208,74 @@
         }
 
         /* Responsive */
+        @media (max-width: 768px) {
+            main {
+                padding: 1.5rem 1rem;
+            }
+            .register-card {
+                padding: 2rem 1.5rem;
+                max-width: 100%;
+            }
+            h1 {
+                font-size: 1.75rem;
+            }
+            nav.navbar {
+                padding: 0.75rem 1rem;
+            }
+            nav.navbar .navbar-brand {
+                font-size: 1.25rem;
+            }
+            nav.navbar .btn-back {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.9rem;
+            }
+            #darkModeToggle {
+                font-size: 1.5rem;
+                top: 0.75rem;
+                right: 0.75rem;
+            }
+        }
+
         @media (max-width: 576px) {
             .register-card {
-                padding: 1.5rem;
+                padding: 1.5rem 1rem;
+            }
+            h1 {
+                font-size: 1.5rem;
+                margin-bottom: 1rem;
+            }
+            .form-label {
+                font-size: 0.9rem;
+            }
+            .form-control {
+                padding: 0.65rem;
+                font-size: 0.95rem;
+            }
+            .btn-primary {
+                font-size: 1rem;
+                padding: 0.65rem;
+            }
+            small {
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            main {
+                padding: 1rem 0.5rem;
+            }
+            .register-card {
+                padding: 1.25rem 0.75rem;
+            }
+            h1 {
+                font-size: 1.35rem;
+            }
+            nav.navbar .navbar-brand {
+                font-size: 1.1rem;
+            }
+            nav.navbar .btn-back {
+                padding: 0.35rem 0.7rem;
+                font-size: 0.85rem;
             }
         }
     </style>
@@ -273,15 +338,21 @@
                 <label for="password" class="form-label">
                     <i class="bi bi-lock"></i> Senha
                 </label>
-                <input
-                    type="password"
-                    class="form-control"
-                    id="password"
-                    name="password"
-                    placeholder="Digite sua senha"
-                    required
-                    minlength="6"
-                />
+                <div class="position-relative">
+                    <input
+                        type="password"
+                        class="form-control"
+                        id="password"
+                        name="password"
+                        placeholder="Digite sua senha"
+                        required
+                        minlength="6"
+                        style="padding-right: 2.5rem;"
+                    />
+                    <button type="button" onclick="togglePassword('password')" class="btn position-absolute end-0 top-50 translate-middle-y" style="border: none; background: transparent; padding-right: 0.75rem; z-index: 10;">
+                        <i id="password-icon" class="bi bi-eye" style="color: #64748b;"></i>
+                    </button>
+                </div>
                 <small class="form-text">Mínimo de 6 caracteres</small>
                 <div class="invalid-feedback">
                     A senha deve ter no mínimo 6 caracteres.
@@ -293,14 +364,20 @@
                 <label for="confirmPassword" class="form-label">
                     <i class="bi bi-lock-fill"></i> Confirmar Senha
                 </label>
-                <input
-                    type="password"
-                    class="form-control"
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    placeholder="Confirme sua senha"
-                    required
-                />
+                <div class="position-relative">
+                    <input
+                        type="password"
+                        class="form-control"
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        placeholder="Confirme sua senha"
+                        required
+                        style="padding-right: 2.5rem;"
+                    />
+                    <button type="button" onclick="togglePassword('confirmPassword')" class="btn position-absolute end-0 top-50 translate-middle-y" style="border: none; background: transparent; padding-right: 0.75rem; z-index: 10;">
+                        <i id="confirmPassword-icon" class="bi bi-eye" style="color: #64748b;"></i>
+                    </button>
+                </div>
                 <div class="invalid-feedback">
                     Por favor, confirme sua senha.
                 </div>
@@ -364,6 +441,84 @@
         const isDark = body.classList.contains('dark');
         localStorage.setItem('cloneXpertDarkMode', isDark);
         icon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars';
+    });
+
+    // Toggle password visibility
+    function togglePassword(fieldId) {
+        const field = document.getElementById(fieldId);
+        const icon = document.getElementById(fieldId + '-icon');
+
+        if (field.type === 'password') {
+            field.type = 'text';
+            icon.classList.remove('bi-eye');
+            icon.classList.add('bi-eye-slash');
+        } else {
+            field.type = 'password';
+            icon.classList.remove('bi-eye-slash');
+            icon.classList.add('bi-eye');
+        }
+        trackClick('toggle-password-' + fieldId, 'register');
+    }
+
+    // Track click events
+    function trackClick(buttonName, page) {
+        fetch('/api/events/click', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                buttonName: buttonName,
+                page: page
+            })
+        }).catch(err => console.error('Error tracking click:', err));
+    }
+
+    // Track page time
+    let pageStartTime = Date.now();
+    function trackPageTime() {
+        const timeSpent = Math.floor((Date.now() - pageStartTime) / 1000);
+        fetch('/api/events/page-time', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ page: 'register', timeSpent: timeSpent })
+        }).catch(err => console.error('Error tracking page time:', err));
+    }
+    window.addEventListener('beforeunload', trackPageTime);
+    setInterval(() => { trackPageTime(); pageStartTime = Date.now(); }, 30000);
+
+    // Track all button clicks
+    document.addEventListener('DOMContentLoaded', function() {
+        // Track form submit button
+        const submitBtn = document.querySelector('button[type="submit"]');
+        if (submitBtn) {
+            submitBtn.addEventListener('click', function() {
+                trackClick('register-submit', 'register');
+            });
+        }
+
+        // Track dark mode toggle
+        const darkToggle = document.getElementById('darkModeToggle');
+        const originalClickHandler = darkToggle.onclick;
+        darkToggle.addEventListener('click', function() {
+            trackClick('dark-mode-toggle', 'register');
+        });
+
+        // Track login link
+        const loginLink = document.querySelector('a[href="/login"]');
+        if (loginLink) {
+            loginLink.addEventListener('click', function() {
+                trackClick('login-link', 'register');
+            });
+        }
+
+        // Track navbar login button
+        const navLoginBtn = document.querySelector('.btn-back');
+        if (navLoginBtn) {
+            navLoginBtn.addEventListener('click', function() {
+                trackClick('navbar-login-button', 'register');
+            });
+        }
     });
 </script>
 </body>

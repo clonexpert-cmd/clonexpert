@@ -390,6 +390,68 @@
         localStorage.setItem('cloneXpertDarkMode', isDark);
         icon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars';
         darkToggle.setAttribute('aria-pressed', isDark.toString());
+        trackClick('dark-mode-toggle', 'painel');
+    });
+
+    // Track click events
+    function trackClick(buttonName, page) {
+        fetch('/api/events/click', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                buttonName: buttonName,
+                page: page
+            })
+        }).catch(err => console.error('Error tracking click:', err));
+    }
+
+    // Track page time
+    let pageStartTime = Date.now();
+    function trackPageTime() {
+        const timeSpent = Math.floor((Date.now() - pageStartTime) / 1000);
+        fetch('/api/events/page-time', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ page: 'painel', timeSpent: timeSpent })
+        }).catch(err => console.error('Error tracking page time:', err));
+    }
+    window.addEventListener('beforeunload', trackPageTime);
+    setInterval(() => { trackPageTime(); pageStartTime = Date.now(); }, 30000);
+
+    // Track all button clicks
+    document.addEventListener('DOMContentLoaded', function() {
+        // Navbar buttons
+        document.querySelector('a[href="/depositar"]')?.addEventListener('click', function() {
+            trackClick('depositar-button-navbar', 'painel');
+        });
+
+        document.querySelector('a[href="/clonar"]')?.addEventListener('click', function() {
+            trackClick('clonar-button-navbar', 'painel');
+        });
+
+        document.querySelector('a[href="/feedback"]')?.addEventListener('click', function() {
+            trackClick('feedback-button-navbar', 'painel');
+        });
+
+        document.querySelector('a[href="/logout"]')?.addEventListener('click', function() {
+            trackClick('logout-button', 'painel');
+        });
+
+        // Terms button
+        document.querySelector('a[href="/terms"]')?.addEventListener('click', function() {
+            trackClick('terms-button', 'painel');
+        });
+
+        // Quick action buttons
+        const quickButtons = document.querySelectorAll('.card-body a[role="button"]');
+        quickButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const btnText = this.textContent.trim();
+                trackClick('quick-action-' + btnText.toLowerCase().replace(/\s+/g, '-'), 'painel');
+            });
+        });
     });
 </script>
 </body>

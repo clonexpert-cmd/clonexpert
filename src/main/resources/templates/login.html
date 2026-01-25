@@ -110,6 +110,70 @@
             font-size:0.8rem;
             color:var(--muted);
         }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .auth-card {
+                grid-template-columns: 1fr;
+                max-width: 100%;
+                margin: 0 1rem;
+            }
+            .left {
+                padding: 2rem 1.5rem;
+            }
+            .right {
+                padding: 2rem 1.5rem;
+            }
+            .brand .logo img {
+                max-height: 36px;
+            }
+            .brand h4 {
+                font-size: 1.1rem;
+            }
+            h2 {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-wrap {
+                padding: 1rem;
+            }
+            .auth-card {
+                margin: 0 0.5rem;
+            }
+            .left {
+                padding: 1.5rem 1rem;
+            }
+            .right {
+                padding: 1.5rem 1rem;
+            }
+            .brand .logo img {
+                max-height: 32px;
+            }
+            .brand h4 {
+                font-size: 1rem;
+            }
+            h2 {
+                font-size: 1.25rem;
+            }
+            .small-muted {
+                font-size: 0.85rem;
+            }
+            .btn-lg {
+                font-size: 1rem;
+                padding: 0.5rem 1rem;
+            }
+            footer {
+                font-size: 0.75rem;
+                padding: 0.75rem 0.5rem;
+            }
+            .credit {
+                position: static;
+                display: block;
+                margin-top: 0.5rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -151,7 +215,12 @@
                     </div>
                     <div class="mb-3">
                         <label for="password" class="form-label small-muted">Senha</label>
-                        <input id="password" name="password" type="password" class="form-control" required>
+                        <div class="position-relative">
+                            <input id="password" name="password" type="password" class="form-control" required style="padding-right: 2.5rem;">
+                            <button type="button" onclick="togglePassword('password')" class="btn position-absolute end-0 top-50 translate-middle-y" style="border: none; background: transparent; padding-right: 0.75rem;">
+                                <i id="password-icon" class="bi bi-eye" style="color: var(--muted);"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div class="form-check">
@@ -191,6 +260,76 @@
             }, false)
         })
     })();
+
+    function togglePassword(fieldId) {
+        const field = document.getElementById(fieldId);
+        const icon = document.getElementById(fieldId + '-icon');
+
+        if (field.type === 'password') {
+            field.type = 'text';
+            icon.classList.remove('bi-eye');
+            icon.classList.add('bi-eye-slash');
+        } else {
+            field.type = 'password';
+            icon.classList.remove('bi-eye-slash');
+            icon.classList.add('bi-eye');
+        }
+        trackClick('toggle-password-' + fieldId, 'login');
+    }
+
+    // Track click events
+    function trackClick(buttonName, page) {
+        fetch('/api/events/click', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                buttonName: buttonName,
+                page: page
+            })
+        }).catch(err => console.error('Error tracking click:', err));
+    }
+
+    // Track page time
+    let pageStartTime = Date.now();
+    function trackPageTime() {
+        const timeSpent = Math.floor((Date.now() - pageStartTime) / 1000);
+        fetch('/api/events/page-time', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ page: 'login', timeSpent: timeSpent })
+        }).catch(err => console.error('Error tracking page time:', err));
+    }
+    window.addEventListener('beforeunload', trackPageTime);
+    setInterval(() => { trackPageTime(); pageStartTime = Date.now(); }, 30000);
+
+    // Track all button clicks
+    document.addEventListener('DOMContentLoaded', function() {
+        // Track form submit button
+        const submitBtn = document.querySelector('button[type="submit"]');
+        if (submitBtn) {
+            submitBtn.addEventListener('click', function() {
+                trackClick('login-submit', 'login');
+            });
+        }
+
+        // Track remember-me checkbox
+        const rememberCheckbox = document.getElementById('remember');
+        if (rememberCheckbox) {
+            rememberCheckbox.addEventListener('click', function() {
+                trackClick('remember-me-checkbox', 'login');
+            });
+        }
+
+        // Track forgot password link
+        const forgotPasswordLink = document.querySelector('a[href="#"]');
+        if (forgotPasswordLink && forgotPasswordLink.textContent.includes('Esqueceu')) {
+            forgotPasswordLink.addEventListener('click', function() {
+                trackClick('forgot-password-link', 'login');
+            });
+        }
+    });
 </script>
 </body>
 </html>

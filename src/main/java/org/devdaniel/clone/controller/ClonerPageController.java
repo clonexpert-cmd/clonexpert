@@ -35,14 +35,18 @@ public class ClonerPageController {
     private final ProfileService profileService;
     private final FeedService feedService;
     private final AdminService adminService;
+    private final org.devdaniel.clone.service.ClickEventService clickEventService;
+    private final org.devdaniel.clone.service.PageTimeService pageTimeService;
 
-    public ClonerPageController(SiteClonerService clonerService, HeadlessBrowserService headlessBrowserService, ProfileRepository profileRepository, ProfileService profileService, FeedService feedService, AdminService adminService) {
+    public ClonerPageController(SiteClonerService clonerService, HeadlessBrowserService headlessBrowserService, ProfileRepository profileRepository, ProfileService profileService, FeedService feedService, AdminService adminService, org.devdaniel.clone.service.ClickEventService clickEventService, org.devdaniel.clone.service.PageTimeService pageTimeService) {
         this.clonerService = clonerService;
         this.headlessBrowserService = headlessBrowserService;
         this.profileRepository = profileRepository;
         this.profileService = profileService;
         this.feedService = feedService;
         this.adminService = adminService;
+        this.clickEventService = clickEventService;
+        this.pageTimeService = pageTimeService;
     }
 
     @GetMapping({"/clonar"})
@@ -110,7 +114,23 @@ public class ClonerPageController {
         model.addAttribute("statistics", adminService.getStatistics());
         model.addAttribute("transactions", adminService.getAllTransactions());
         model.addAttribute("cloneHistory", adminService.getAllCloneHistory());
+        model.addAttribute("clickEvents", clickEventService.getAllEvents());
+        model.addAttribute("buttonStats", clickEventService.getClickStatsByButton());
+        model.addAttribute("pageStats", clickEventService.getClickStatsByPage());
+        model.addAttribute("todayClicks", clickEventService.getTodayClickCount());
         return "admin";
+    }
+
+    @GetMapping("/admin/events")
+    public String adminEventsPage(Model model) {
+        model.addAttribute("clickEvents", clickEventService.getAllEvents());
+        model.addAttribute("buttonStats", clickEventService.getClickStatsByButton());
+        model.addAttribute("pageStats", clickEventService.getClickStatsByPage());
+        model.addAttribute("todayClicks", clickEventService.getTodayClickCount());
+        model.addAttribute("pageTimes", pageTimeService.getAllPageTimes());
+        model.addAttribute("avgTimeByPage", pageTimeService.getAverageTimeByPage());
+        model.addAttribute("totalTimeByUser", pageTimeService.getTotalTimeByUser());
+        return "admin-events";
     }
 
     @GetMapping("/terms")

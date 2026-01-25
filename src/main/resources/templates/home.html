@@ -341,6 +341,60 @@
         localStorage.setItem('cloneXpertDarkMode', isDark);
         icon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars';
         darkToggle.setAttribute('aria-pressed', isDark.toString());
+        trackClick('dark-mode-toggle', 'home');
+    });
+
+    // Track click events
+    function trackClick(buttonName, page) {
+        fetch('/api/events/click', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                buttonName: buttonName,
+                page: page
+            })
+        }).catch(err => console.error('Error tracking click:', err));
+    }
+
+    // Track page time
+    let pageStartTime = Date.now();
+
+    function trackPageTime() {
+        const timeSpent = Math.floor((Date.now() - pageStartTime) / 1000); // segundos
+        fetch('/api/events/page-time', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                page: 'home',
+                timeSpent: timeSpent
+            })
+        }).catch(err => console.error('Error tracking page time:', err));
+    }
+
+    // Track time when user leaves page
+    window.addEventListener('beforeunload', trackPageTime);
+
+    // Track time every 30 seconds (for users who stay long)
+    setInterval(() => {
+        trackPageTime();
+        pageStartTime = Date.now(); // reset
+    }, 30000);
+
+    // Track button clicks
+    document.addEventListener('DOMContentLoaded', function() {
+        // Login button
+        document.getElementById('btnLogin')?.addEventListener('click', function() {
+            trackClick('login-button-home', 'home');
+        });
+
+        // Create account button
+        document.querySelector('a[href="/register"]')?.addEventListener('click', function() {
+            trackClick('create-account-button', 'home');
+        });
     });
 </script>
 </body>

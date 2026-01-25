@@ -319,6 +319,69 @@
         localStorage.setItem('cloneXpertDarkMode', isDark);
         icon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars';
         darkToggle.setAttribute('aria-pressed', isDark.toString());
+        trackClick('dark-mode-toggle', 'clone');
+    });
+
+    // Track click events
+    function trackClick(buttonName, page) {
+        fetch('/api/events/click', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                buttonName: buttonName,
+                page: page
+            })
+        }).catch(err => console.error('Error tracking click:', err));
+    }
+
+    // Track page time
+    let pageStartTime = Date.now();
+    function trackPageTime() {
+        const timeSpent = Math.floor((Date.now() - pageStartTime) / 1000);
+        fetch('/api/events/page-time', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ page: 'clone', timeSpent: timeSpent })
+        }).catch(err => console.error('Error tracking page time:', err));
+    }
+    window.addEventListener('beforeunload', trackPageTime);
+    setInterval(() => { trackPageTime(); pageStartTime = Date.now(); }, 30000);
+
+    // Track button clicks
+    document.addEventListener('DOMContentLoaded', function() {
+        // Back to panel button
+        document.querySelector('a[href="/panel"]')?.addEventListener('click', function() {
+            trackClick('back-to-panel-button', 'clone');
+        });
+
+        // Open modal button
+        document.getElementById('btnOpenModal')?.addEventListener('click', function() {
+            trackClick('open-modal-button', 'clone');
+        });
+
+        // Confirm clone button
+        document.getElementById('btnConfirmClone')?.addEventListener('click', function() {
+            const mode = document.getElementById('mode').value;
+            const depth = document.getElementById('depth').value;
+            trackClick('confirm-clone-' + mode + '-depth-' + depth, 'clone');
+        });
+
+        // Download button
+        document.querySelector('a.btn-success[download]')?.addEventListener('click', function() {
+            trackClick('download-zip-button', 'clone');
+        });
+
+        // Mode select
+        document.getElementById('mode')?.addEventListener('change', function() {
+            trackClick('mode-changed-to-' + this.value, 'clone');
+        });
+
+        // Allow external checkbox
+        document.getElementById('allowExternal')?.addEventListener('change', function() {
+            trackClick('allow-external-' + (this.checked ? 'enabled' : 'disabled'), 'clone');
+        });
     });
 </script>
 </body>
