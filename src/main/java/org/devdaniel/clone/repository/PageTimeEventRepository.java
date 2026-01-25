@@ -2,6 +2,7 @@ package org.devdaniel.clone.repository;
 
 import org.devdaniel.clone.entity.PageTimeEvent;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -30,4 +31,8 @@ public interface PageTimeEventRepository extends JpaRepository<PageTimeEvent, UU
 
     @Query("SELECT AVG(pe.timeSpent) FROM PageTimeEvent pe WHERE pe.page = :page")
     Double getAverageTimeForPage(String page);
+
+    @Modifying
+    @Query("DELETE FROM PageTimeEvent pe WHERE pe.recordedAt < :cutoffDate")
+    void deletePageTimesOlderThan(LocalDateTime cutoffDate);
 }

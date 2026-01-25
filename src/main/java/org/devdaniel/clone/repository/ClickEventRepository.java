@@ -2,6 +2,7 @@ package org.devdaniel.clone.repository;
 
 import org.devdaniel.clone.entity.ClickEvent;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -29,4 +30,8 @@ public interface ClickEventRepository extends JpaRepository<ClickEvent, UUID> {
     List<ClickEvent> findRecentClicks(LocalDateTime startDate);
 
     Long countByClickedAtAfter(LocalDateTime date);
+
+    @Modifying
+    @Query("DELETE FROM ClickEvent ce WHERE ce.clickedAt < :cutoffDate")
+    void deleteClicksOlderThan(LocalDateTime cutoffDate);
 }
